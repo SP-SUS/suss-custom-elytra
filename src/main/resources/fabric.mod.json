@@ -1,0 +1,3 @@
+{"schemaVersion":1,"id":"susselytra","version":"${version}","name":"suss elytra","environment":"client",
+ "entrypoints":{"client":["suss.elytra.SussElytra"]},"mixins":["susselytra.mixins.json"],
+ "depends":{"fabricloader":">=0.18.1","minecraft":"1.21.11","fabric-api":"*"}}

@@ -1,0 +1,2 @@
+{"required":true,"package":"suss.elytra.mixin","compatibilityLevel":"JAVA_21",
+ "client":["WingsMixin"],"injectors":{"defaultRequire":1}}

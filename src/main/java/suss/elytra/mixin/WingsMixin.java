@@ -6,12 +6,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import suss.elytra.Paint;
 
+/** Текстуры плащей не подходят под новую развёртку, поэтому всегда берётся наша. */
 @Mixin(ElytraFeatureRenderer.class)
 public class WingsMixin {
     @Inject(method = "getTexture", at = @At("HEAD"), cancellable = true)
     private static void susselytra$useOwn(CallbackInfoReturnable<Identifier> cir) {
-        if (Paint.enabled) cir.setReturnValue(null);
+        cir.setReturnValue(null);
     }
 }

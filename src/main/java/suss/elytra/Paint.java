@@ -11,18 +11,19 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Текстура элитр 64x32: загрузка, сохранение и подмена в игре. */
+/** Текстура элитр 64x64: сверху левое крыло, снизу правое: загрузка, сохранение и подмена в игре. */
 public class Paint {
     private static final Identifier ID = Identifier.ofVanilla("textures/entity/equipment/wings/elytra.png");
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("susselytra.png");
     private static final Path OFF = FabricLoader.getInstance().getConfigDir().resolve("susselytra.off");
-    public static final int[] original = new int[64 * 32];
-    public static final int[] pixels = new int[64 * 32];
+    public static final int[] original = new int[64 * 64];
+    public static final int[] pixels = new int[64 * 64];
     public static boolean enabled;
 
     public static void load(MinecraftClient client) {
         try (InputStream in = client.getResourceManager().getResourceOrThrow(ID).getInputStream()) {
             read(in, original);
+            mirrorWings(original);
             System.arraycopy(original, 0, pixels, 0, pixels.length);
             if (Files.exists(FILE)) {
                 try (InputStream saved = Files.newInputStream(FILE)) {
@@ -36,16 +37,37 @@ public class Paint {
         }
     }
 
+    /** Читает 64x32 (или HD) и 64x64. */
     private static void read(InputStream in, int[] target) throws IOException {
         try (NativeImage image = NativeImage.read(in)) {
-            for (int i = 0; i < target.length; i++) {
-                target[i] = image.getColorArgb(i % 64 * image.getWidth() / 64, i / 64 * image.getHeight() / 32);
+            int rows = image.getHeight() == image.getWidth() ? 64 : 32;
+            for (int i = 0; i < 64 * rows; i++) {
+                target[i] = image.getColorArgb(i % 64 * image.getWidth() / 64, i / 64 * image.getHeight() / rows);
             }
+            if (rows == 32) mirrorWings(target); // старый рисунок: копируем на правое крыло
+        }
+    }
+
+    public static boolean paintable(int x, int y) {
+        int v = y % 32;
+        return (v >= 2 && v < 22 && x >= 22 && x < 46) || (v < 2 && x >= 24 && x < 44);
+    }
+
+    /** Та же точка на другом крыле (зеркально). */
+    public static int mirror(int i) {
+        int x = i % 64, y = i / 64;
+        int mx = y % 32 < 2 ? (x < 34 ? 57 - x : 77 - x) : (x < 36 ? 57 - x : 81 - x);
+        return (y ^ 32) * 64 + mx;
+    }
+
+    private static void mirrorWings(int[] target) {
+        for (int i = 0; i < 64 * 32; i++) {
+            if (paintable(i % 64, i / 64)) target[mirror(i)] = target[i];
         }
     }
 
     private static NativeImage image(int[] source) {
-        NativeImage image = new NativeImage(64, 32, false);
+        NativeImage image = new NativeImage(64, 64, false);
         for (int i = 0; i < source.length; i++) image.setColorArgb(i % 64, i / 64, source[i]);
         return image;
     }
